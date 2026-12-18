@@ -1,22 +1,32 @@
 ---
 title: "Efecto de los microplásticos sobre la selección de concha en Pagurus bernhardus"
-author: "Carlos Fuentes"
+author: "Carlos Alberto Fuentes Lizarazo"
+date: today
 format: html
-editor: visual
-bibliography: references.bib
 toc: true
-lang: es
 code-fold: true
 self-contained: true
+editor: visual
+bibliography: references.bib
+lang: es
+execute: 
+  echo: false
+  warning: false
+  message: false
 ---
 
 ## Introducción
-
+```{r}
+library(readxl)
+library(tidyverse)
+library(tidyr)
+library(ggplot2)
+```
 Los microplásticos, definidos como partículas de plástico menores de 5 mm, se han convertido en uno de los contaminantes más extendidos y de mayor problemática en los ecosistemas marinos [@andrady2011; @cole2011; @yang2021a]. Su presencia ha sido documentada en prácticamente todos los ambientes oceánicos, desde zonas costeras hasta mar abierto y aguas profundas, lo que los ha convertido en una preocupación ambiental de alcance global [@yang2021a]. Debido a su pequeño tamaño, los microplásticos pueden ser ingeridos por una amplia variedad de especies marinas, incluyendo peces, moluscos, crustáceos y equinodermos, con potenciales efectos sobre su fisiología y comportamiento [@article; @yang2021a]
 
 El cangrejo ermitaño común europeo, *Pagurus bernhardus*, constituye un modelo adecuado para estudiar estos efectos debido a que su supervivencia depende en gran medida de la selección de conchas [@hazlett1981; @article]. Estos organismos habitan conchas vacías de gasterópodos para proteger su abdomen blando de los depredadores, y la calidad de la concha influye sobre su crecimiento, fecundidad y supervivencia [@WILLIAMS20041]. La elección de una nueva concha requiere reunir información sobre las alternativas disponibles, evaluar su calidad y decidir si realizar o no el cambio, lo que convierte este comportamiento en un proceso asociado a la cognición [@crump2020; @SHELTERPREFERENCESINTHEENDEMICBERMUDIANHERMITCRABCALCINUSVERRILLIRATHBUN1901DECAPODAANOMURA].
 
-En este trabajo se analizan los datos experimentales de @crump2020data, obtenidos a partir de individuos expuestos y no expuestos a microplásticos. El objetivo es evaluar si la exposición a microplásticos reduce la probabilidad de que un cangrejo ermitaño ocupe una concha óptima, considerando además el efecto del peso corporal. En base a lo anterior, se plantea como hipótesis que los individuos expuestos presentarán una menor probabilidad de entrar en la concha óptima que aquellos pertenecientes al grupo control.
+En este trabajo se analizan los datos experimentales de @crump2020data, obtenidos a partir de individuos expuestos y no expuestos a microplásticos. El objetivo es evaluar si la exposición a microplásticos reduce la probabilidad de que un cangrejo ermitaño ocupe una concha óptima. Con base en lo anterior, se plantea la siguiente pregunta: ¿la exposición a microplásticos afecta la entrada de *Pagurus bernhardus* en una concha óptima? La hipótesis es que los individuos expuestos a microplásticos presentarán una menor probabilidad de entrar en la concha óptima, y tardarán más en hacerlo, que los individuos del grupo control.
 
 ## Métodos
 
@@ -25,7 +35,6 @@ En este trabajo se analizan los datos experimentales de @crump2020data, obtenido
 Los datos utilizados en este estudio provienen del repositorio Dryad [@crump2020data] y fueron descargados el 23/09/2026. Estos corresponden al experimento desarrollado por @crump2020 para evaluar los efectos de la exposición a microplásticos sobre la selección de conchas en el cangrejo ermitaño común europeo (*Pagurus bernhardus*). El estudio incluyó 64 hembras recolectadas en Ballywalter Beach, Irlanda del Norte, las cuales fueron asignadas aleatoriamente a un tratamiento control o a un tratamiento con esferas de polietileno de 4 mm (25 partículas por litro). Los individuos permanecieron durante cinco días bajo estas condiciones y posteriormente fueron transferidos a una concha subóptima equivalente al 50 % de su preferencia de peso. Tras dos horas de aclimatación, se les ofreció una concha óptima y se registró durante 30 minutos si establecían contacto con ella, el tiempo requerido para hacerlo, el tiempo que la investigaban y si finalmente ingresaban en la nueva concha. Para este trabajo se utilizaron todas las observaciones disponibles en el archivo original, sin aplicar filtros ni excluir registros.
 
 ```{r}
-library(readxl)
 
 datos <- read_excel("microplastics_impair_crustacean_cognition.xlsx", na = "na")
 ```
@@ -37,27 +46,33 @@ datos <- read_excel("microplastics_impair_crustacean_cognition.xlsx", na = "na")
 #| tbl-cap: "Variables utilizadas en el análisis."
 
 data.frame(
-  Variable = c("Tratamiento",
-               "Peso corporal",
-               "Contacto con la concha óptima",
-               "Entrada a la concha óptima",
-               "Tiempo hasta contactar la concha",
-               "Tiempo hasta entrar en la concha",
-               "Tiempo de investigación de la concha"),
-  Tipo = c("Categórica",
-           "Numérica",
-           "Categórica dicotómica",
-           "Categórica dicotómica",
-           "Numérica",
-           "Numérica",
-           "Numérica"),
-  `Unidad o categorías` = c("Control, Plástico",
-                            "Gramos",
-                            "0 = No contactó, 1 = Sí contactó",
-                            "0 = No entró, 1 = Sí entró",
-                            "Segundos",
-                            "Segundos",
-                            "Segundos"),
+  Variable = c(
+    "Tratamiento",
+    "Entrada en la concha óptima",
+    "Tiempo hasta entrar en la concha",
+    "Contacto con la concha óptima",
+    "Tiempo hasta contactar la concha",
+    "Tiempo de investigación de la concha"
+  ),
+  
+  Tipo = c(
+    "Categórica",
+    "Categórica dicotómica",
+    "Numérica",
+    "Categórica dicotómica",
+    "Numérica",
+    "Numérica"
+  ),
+  
+  `Unidad o categorías` = c(
+    "Control, Plástico",
+    "0 = No entró, 1 = Sí entró",
+    "Segundos",
+    "0 = No contactó, 1 = Sí contactó",
+    "Segundos",
+    "Segundos"
+  ),
+  
   check.names = FALSE
 ) |>
   knitr::kable(align = "lll")
@@ -65,123 +80,58 @@ data.frame(
 
 ### Proceso de limpieza
 
-La @tbl-variables resume las variables utilizadas en el análisis. Los datos se importaron desde el archivo original mediante la función `read_excel()`, declarando `na` como valor faltante, y se conservaron siete de las nueve columnas, porque las dos restantes (peso de las conchas ofrecidas) se calculan a partir del peso corporal (En este caso no es un dato de interes para responder la hipotesis). Los tratamientos se colocarón como "Control" y "Plástico". Posteriormente, se verificó la presencia de datos faltantes y la relación entre las variables conductuales. En total fueron 64 individuos (35 ejemplares como grupo control y 29 ejemplares que fueron expuestos a plástico) y se comprobó que ningún individuo ingresó a la concha óptima sin haberla contactado previamente (@tbl-coherencia). Los tiempos de entrada a la concha tienen un limite de 1800 s (30 minutos), valor asignado a los individuos que no realizaron la conducta. Los 30 valores faltantes del tiempo de investigación corresponden a 29 individuos que no contactaron la concha y a un control que sí la contactó pero no tiene tiempo registrado.
+La @tbl-variables resume las variables utilizadas en el análisis. Los datos se importaron desde el archivo original mediante la función `read_excel()`, declarando `na` como valor faltante, y se conservaron seis de las nueve columnas,  porque no se necesitan para responder la pregunta. Los tratamientos se colocarón como "Control" y "Plástico". Posteriormente, se verificó la presencia de datos faltantes y la relación entre las variables conductuales. En total fueron 64 individuos (35 ejemplares como grupo control y 29 ejemplares que fueron expuestos a plástico) y se comprobó que ningún individuo ingresó a la concha óptima sin haberla contactado previamente (@tbl-coherencia). Los tiempos de entrada a la concha tienen un limite de 1800 s (30 minutos), valor asignado a los individuos que no realizaron la conducta. Los 30 valores faltantes del tiempo de investigación corresponden a 29 individuos que no contactaron la concha y a un control que sí la contactó pero no tiene tiempo registrado.
+
 
 ```{r}
-#| label: tbl-coherencia
-#| tbl-cap: "Relación entre el contacto y la entrada en la concha óptima."
-si_no <- c("No", "Sí")
-table(Contactó = factor(datos$contacted_shell, levels = c(0, 1), labels = si_no),
-      Entró = factor(datos$entered_shell, levels = c(0, 1), labels = si_no)) |>
-  as.data.frame(responseName = "Individuos") |>
-  knitr::kable()
-```
+#| label: limpieza
+# Datos: una fila por individuo (64 en total); el texto "na" es un dato faltante
+datos <- read_excel("microplastics_impair_crustacean_cognition.xlsx", na = "na") |>
+  rename(contacto = contacted_shell, entro = entered_shell,
+         lat_contacto = contact_latency_s, lat_investigacion = investigation_latency_s,
+         lat_entrada = entrance_latency_s) |>
+  select(tx, contacto, entro, lat_contacto, lat_investigacion, lat_entrada) |>
+  mutate(tratamiento = factor(tx, levels = c("ctrl", "plas"), labels = c("Control", "Plástico")))
 
-```{r}
-#| label: paquetes
-#| message: false
-library(tidyverse)
-library(readxl)
-
-datos <- datos |>
-  rename(any_of(c(peso = "weight_g", contacto = "contacted_shell", entro = "entered_shell",
-                  lat_contacto = "contact_latency_s", lat_investigacion = "investigation_latency_s",
-                  lat_entrada = "entrance_latency_s"))) |>
-  select(tx, peso, contacto, entro, lat_contacto, lat_investigacion, lat_entrada) |>
-  mutate(tratamiento = factor(if_else(tx %in% c("ctrl", "Control"), "Control", "Plástico"),
-                              levels = c("Control", "Plástico")),
-         entrada = factor(entro, levels = c(0, 1), labels = c("No entró", "Entró")))
-
-prop <- datos |>
-  pivot_longer(cols = c(contacto, entro), names_to = "conducta", values_to = "valor") |>
-  mutate(conducta = if_else(conducta == "contacto", "Contactó la concha", "Entró en la concha")) |>
-  group_by(tratamiento, conducta) |>
-  summarise(n = n(), exito = sum(valor), proporcion = exito / n, .groups = "drop")
-
-lat <- datos |>
-  pivot_longer(cols = c(lat_contacto, lat_entrada), names_to = "evento", values_to = "segundos") |>
-  mutate(evento = if_else(evento == "lat_contacto", "Hasta contactar", "Hasta entrar"))
-```
-
-### Análisis estadístico
-
-Esta etapa es exploratoria, por lo que no se aplicaron pruebas de hipótesis y la hipótesis se abordó de forma descriptiva. Como la variable de interés (entrada en la concha) es dicotómica, se calcularon frecuencias y porcentajes por tratamiento, lo que permite comparar la probabilidad de entrar entre expuestos y control; lo mismo se hizo con el contacto. Las tiempos de entrada se resumieron con mediana y cuartiles (Q1–Q3) y se contó cuántos individuos llegaron al tope de 1800 s, porque ese límite hace que la media no sea representativa. El peso se resumió con media, desviación estándar, mediana y cuartiles para describir el tamaño de cada grupo. Las tablas se hicieron con `knitr::kable()` y las figuras con `ggplot2`.
-
-## Resultados
-
-```{r}
-#| label: preparacion
-datos <- datos |>
-  rename(any_of(c(peso = "weight_g", contacto = "contacted_shell", entro = "entered_shell",
-                  lat_contacto = "contact_latency_s", lat_investigacion = "investigation_latency_s",
-                  lat_entrada = "entrance_latency_s"))) |>
-  select(tx, peso, contacto, entro, lat_contacto, lat_investigacion, lat_entrada) |>
-  mutate(lat_investigacion = as.numeric(lat_investigacion),   # asegura que sea numérica
-         tratamiento = factor(if_else(tx %in% c("ctrl", "Control"), "Control", "Plástico"),
-                              levels = c("Control", "Plástico")),
-         entrada = factor(entro, levels = c(0, 1), labels = c("No entró", "Entró")))
+# Contacto y entrada en formato largo: una fila por tratamiento y conducta
 prop <- datos |>
   pivot_longer(cols = c(contacto, entro), names_to = "conducta", values_to = "valor") |>
   mutate(conducta = if_else(conducta == "contacto", "Contactó la concha", "Entró en la concha"),
          conducta = factor(conducta, levels = c("Entró en la concha", "Contactó la concha"))) |>
   group_by(tratamiento, conducta) |>
   summarise(n = n(), exito = sum(valor), proporcion = exito / n, .groups = "drop")
+
+# Latencias en formato largo: una fila por individuo y evento
 lat <- datos |>
   pivot_longer(cols = c(lat_contacto, lat_entrada), names_to = "evento", values_to = "segundos") |>
-  mutate(evento = if_else(evento == "lat_contacto", "Hasta contactar", "Hasta entrar"))
+  mutate(evento = if_else(evento == "lat_contacto", "Hasta contactar", "Hasta entrar"),
+         evento = factor(evento, levels = c("Hasta entrar", "Hasta contactar")))
 ```
+
 
 ```{r}
-#| label: tbl-resumen
-#| tbl-cap: "Individuos que contactaron y que entraron en la concha óptima, y peso corporal"
-datos |>
-  group_by(tratamiento) |>
-  summarise(n = n(),
-              Contactaron = sum(contacto),
-            `% contactaron` = 100 * mean(contacto),
-            Entraron = sum(entro),
-            `% entraron` = 100 * mean(entro),
-            `Peso medio (g)` = mean(peso),
-            `Desviación estándar del peso` = sd(peso)) |>
-  rename(Tratamiento = tratamiento) |>
-  knitr::kable(digits = 2)
+#| label: tbl-coherencia
+#| tbl-cap: "Relación entre el contacto y la entrada en la concha óptima."
+si_no <- c("No", "Sí")
+table(Contactó = factor(datos$contacto, levels = c(0, 1), labels = si_no),
+      Entró = factor(datos$entro, levels = c(0, 1), labels = si_no)) |>
+  as.data.frame(responseName = "Individuos") |>
+  knitr::kable()
 ```
 
-En la @tbl-resumen y la @fig-prop se compara entre tratamientos la proporción de individuos que entraron en la concha óptima. La figura tiene dos paneles, uno para la entrada en la concha (izquierda) y otro para el contacto con ella (derecha), con una barra por tratamiento. Entraron en la concha 21 de 35 individuos control (60%) y 9 de 29 individuos expuestos al plástico (31%). Contactaron la concha 25 de 35 controles (71.4 %) y 10 de 29 expuestos (34.5 %); cuatro individuos control y uno expuesto la contactaron sin entrar en ella.
 
-```{r}
-#| label: fig-prop
-#| fig-cap: "Porcentaje de individuos que contactaron y entraron en la concha óptima."
-ggplot(prop, aes(x = tratamiento, y = proporcion, fill = tratamiento)) +
-  geom_col() +
-  facet_wrap(~ conducta) +
-  ylim(0, 1) +
-  labs(x = "Tratamiento",
-       y = "Proporción de individuos",
-       fill = "Tratamiento",
-       title = "Contacto y entrada en la concha óptima",
-       caption = "Fuente: Crump et al. (2020), Dryad.")
-```
+### Análisis de los datos
 
-Para describir el tamaño de los individuos de cada grupo, la @fig-peso muestra el peso corporal en un diagrama de cajas. El peso medio fue de 0.21 g en el grupo control (DE = 0.10) y de 0.18 g en el grupo con plástico (DE = 0.08) (@tbl-resumen). La mediana fue de 0.19 g en el control (Q1–Q3: 0.125–0.255; rango: 0.07–0.44 g) y de 0.15 g con plástico (0.13–0.23; rango: 0.07–0.37 g). 
+Los datos se analizaron en dos etapas. En la etapa descriptiva, el tiempo hasta entrar, el tiempo hasta contactar y el tiempo de investigación se resumieron con mediana y cuartiles (Q1–Q3), y no con la media, porque están limitados a 1800 s y muchos individuos quedaron en ese valor; por eso se muestran en escala logarítmica, con un punto por individuo, y una curva acumulada permite ver cuándo entró cada grupo. Las variables dicotómicas (contacto y entrada) se resumieron con frecuencias y porcentajes por tratamiento.
 
-```{r}
-#| label: fig-peso
-#| fig-cap: "Peso corporal de Pagurus bernhardus según tratamiento."
-ggplot(datos, aes(x = tratamiento, y = peso, fill = tratamiento)) +
-  geom_boxplot() +
-  labs(x = "Tratamiento",
-       y = "Peso corporal (g)",
-       fill = "Tratamiento",
-       title = "Peso corporal por tratamiento",
-       caption = "Fuente: Crump et al. (2020), Dryad.")
-```
+En la etapa inferencial, como la pregunta es si los microplásticos afectan la entrada en la concha y el tiempo está limitado a 30 minutos, se analizó si el individuo entró o no. Se contrastó la hipótesis nula (la probabilidad de entrar es igual en ambos tratamientos) frente a la alternativa (es menor con plástico) con dos pruebas: una prueba de chi-cuadrado, adecuada para comparar proporciones entre dos grupos, y una regresión logística (modelo lineal generalizado binomial) con la entrada como respuesta y el tratamiento como variable explicativa, que permite estimar el efecto como razón de momios con su intervalo de confianza del 95 % y como probabilidad. Antes de interpretar las pruebas se revisaron sus supuestos. Se consideró significativo un valor de p menor que 0.05. Las tablas se hicieron con `knitr::kable()` y las figuras con `ggplot2`.
 
-Por ultimo, la @fig-lat muestra el tiempo en segundos hasta contactar la concha óptima (hasta entrar en ella). Los individuos que no realizaron la conducta aparecen con el valor atipico. El tiempo hasta contactar tuvo una mediana de 948 s en el grupo control (Q1–Q3: 184–1800) y de 1800 s en el grupo con plástico (1356–1800); el tiempo hasta entrar tuvo una mediana de 1379 s en el control (511–1800) y de 1800 s con plástico (1559–1800). Asimismo, llegaron al tope en el contacto 10 de 35 controles y 19 de 29 con plástico, y en la entrada 14 de 35 y 20 de 29, respectivamente. Senvestigaron la concha 24 individuos control y 10 con plástico, con medianas de 129.5 s y 80.5 s.
 
+## Resultados
+La @fig-lat muestra el tiempo hasta entrar en la concha óptima (panel izquierdo) y el tiempo hasta contactarla (panel derecho), en escala logarítmica, con un diagrama de caja por tratamiento y un punto por individuo. La línea discontinua marca el tope de 1800 s (30 minutos), valor que se asignó a los individuos que no lo lograron. El tiempo hasta entrar tuvo una mediana de 1379 s en el grupo control (Q1–Q3: 511–1800) y de 1800 s en el grupo con plástico (1559–1800); llegaron al tope 14 de 35 controles y 20 de 29 individuos con plástico (@tbl-lat).
 ```{r}
 #| label: tbl-lat
-#| tbl-cap: "Tiempo de contacto y hasta entrar en la concha óptima."
+#| tbl-cap: "Tiempo (s) hasta entrar y hasta contactar la concha óptima, por tratamiento. En el tope: individuos con 1800 s."
 lat |>
   group_by(tratamiento, evento) |>
   summarise(Mediana = median(segundos),
@@ -193,20 +143,145 @@ lat |>
   knitr::kable(digits = 0)
 ```
 
+
+
 ```{r}
 #| label: fig-lat
-#| fig-cap: "Tiempo hasta contactar y hasta entrar en la concha óptima"
+#| fig-cap: "Tiempo hasta entrar y hasta contactar la concha óptima, por tratamiento (escala logarítmica). Cada punto es un individuo; la línea discontinua es el tope de 1800 s."
 ggplot(lat, aes(x = tratamiento, y = segundos, fill = tratamiento)) +
-  geom_boxplot() +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.15, height = 0, alpha = 0.6) +
+  geom_hline(yintercept = 1800, linetype = "dashed") +
+  scale_y_log10() +
   facet_wrap(~ evento) +
   labs(x = "Tratamiento",
-       y = "Tiempo (s)",
+       y = "Tiempo (s, escala logarítmica)",
        fill = "Tratamiento",
-       title = "Tiempo hasta contactar y hasta entrar en la concha",
+       title = "Tiempo hasta entrar y hasta contactar la concha",
+       caption = "Fuente: Crump et al. (2020), Dryad.")
+```
+
+La @fig-curva muestra, para cada tratamiento, la proporción de individuos que ya habían entrado en la concha a lo largo de los 30 minutos de observación: la curva sube cada vez que un individuo entra y termina en la proporción que entró en total. La @fig-prop muestra la proporción de individuos que entraron (panel izquierdo) y que contactaron la concha (panel derecho); sobre cada barra se indica cuántos individuos lo hicieron sobre el total del grupo. Entraron 21 de 35 individuos control (60.0 %) y 9 de 29 individuos con plástico (31.0 %). Contactaron la concha 25 de 35 controles (71.4 %) y 10 de 29 con plástico (34.5 %); cuatro controles y un individuo con plástico la contactaron pero no entraron (@tbl-resumen).
+
+```{r}
+#| label: fig-curva
+#| fig-cap: "Proporción acumulada de individuos que entraron en la concha óptima a lo largo del tiempo de observación, por tratamiento."
+ggplot(datos, aes(x = lat_entrada, colour = tratamiento)) +
+  stat_ecdf(linewidth = 1) +
+  scale_x_continuous(breaks = seq(0, 1800, 300)) +
+  labs(x = "Tiempo (s)",
+       y = "Proporción acumulada que entró",
+       colour = "Tratamiento",
+       title = "Entrada acumulada en la concha óptima",
+       caption = "Fuente: Crump et al. (2020), Dryad.")
+```
+
+```{r}
+#| label: fig-prop
+#| fig-cap: "Proporción de individuos que entraron y que contactaron la concha óptima, por tratamiento. Sobre cada barra: individuos que lo hicieron / total del grupo."
+ggplot(prop, aes(x = tratamiento, y = proporcion, fill = tratamiento)) +
+  geom_col() +
+  geom_text(aes(label = paste0(exito, "/", n)), vjust = -0.5) +
+  facet_wrap(~ conducta) +
+  ylim(0, 1) +
+  labs(x = "Tratamiento",
+       y = "Proporción de individuos",
+       fill = "Tratamiento",
+       title = "Entrada y contacto con la concha óptima",
        caption = "Fuente: Crump et al. (2020), Dryad.")
 ```
 
 
+```{r}
+#| label: tbl-resumen
+#| tbl-cap: "Individuos que contactaron y que entraron en la concha óptima, por tratamiento."
+datos |>
+  group_by(tratamiento) |>
+  summarise(n = n(),
+            Entraron = sum(entro),
+            `% entraron` = 100 * mean(entro),
+            Contactaron = sum(contacto),
+            `% contactaron` = 100 * mean(contacto)) |>
+  rename(Tratamiento = tratamiento) |>
+  knitr::kable(digits = 2)
+```
+
+El tiempo hasta contactar la concha tuvo una mediana de 948 s en el grupo control (Q1–Q3: 184–1800) y de 1800 s en el grupo con plástico (1356–1800); llegaron al tope 10 de 35 controles y 19 de 29 individuos con plástico (@tbl-lat). Investigaron la concha 24 controles y 10 individuos con plástico, con medianas de 129.5 s y 80.5 s (@tbl-inv).
+
+```{r}
+#| label: tbl-inv
+#| tbl-cap: "Tiempo de investigación (s) de la concha óptima, solo para los individuos que la investigaron."
+datos |>
+  filter(!is.na(lat_investigacion)) |>
+  group_by(tratamiento) |>
+  summarise(n = n(),
+            Mediana = median(lat_investigacion),
+            Q1 = quantile(lat_investigacion, 0.25),
+            Q3 = quantile(lat_investigacion, 0.75)) |>
+  rename(Tratamiento = tratamiento) |>
+  knitr::kable(digits = 1)
+```
+
+### Verificación de supuestos
+
+Para responder si los microplásticos afectan la entrada de los cangrejos en la concha óptima se consideró si el individuo entró o no dentro de los 30 minutos de observación. La tabla de conteos muestra cuántos individuos de cada tratamiento entraron (1) y no entraron (0).
+
+```{r}
+#| label: tabla-entrada
+tabla_entrada <- table(Tratamiento = datos$tratamiento,
+                       Entró = datos$entro)   # 0 = no entró, 1 = entró
+tabla_entrada
+
+```
+
+```{r}
+#| label: esperadas
+chisq.test(tabla_entrada)$expected   # frecuencias esperadas (deben ser mayores que 5)
+```
+
+Se revisaron los supuestos de las dos pruebas. Para el chi-cuadrado, todas las frecuencias esperadas fueron mayores que 5 (la menor fue 13.6), y cada individuo aparece una sola vez en la tabla. Para la regresión logística, la respuesta es dicotómica (entró o no entró), no hay celdas vacías en la tabla de conteos (el menor conteo es 9) y hay 30 individuos que entraron y 34 que no para una sola variable explicativa, lo que es suficiente. En ambas pruebas se asumió la independencia entre individuos, porque hay un registro por cangrejo y la asignación al tratamiento fue aleatoria; no fue posible comprobarla del todo porque la base no incluye una variable de tanque.
+
+### Contraste de la hipótesis
+
+Se plantearon H0, la probabilidad de entrar es igual en el grupo control y en el grupo con plástico, y H1, la probabilidad es menor en el grupo con plástico, con un nivel de significancia de 0.05. Se usaron la prueba de chi-cuadrado y la regresión logística.
+
+```{r}
+#| label: chi-cuadrado
+chisq.test(tabla_entrada)   # chi-cuadrado
+```
+
+```{r}
+#| label: modelo
+modelo <- glm(entro ~ tratamiento, family = binomial, data = datos)
+summary(modelo)
+exp(coef(modelo))             # razones de momios
+exp(confint.default(modelo))  # intervalos de confianza del 95 %
+```
+```{r}
+#| label: probabilidades
+# Probabilidad de entrar según el modelo
+nuevos <- data.frame(tratamiento = c("Control", "Plástico"))
+nuevos$probabilidad <- predict(modelo, newdata = nuevos, type = "response")
+nuevos
+
+```
+La prueba de chi-cuadrado dio χ² = 4.24 (gl = 1, p = 0.039), es decir, la proporción de individuos que entraron en la concha fue distinta entre los dos tratamientos. En la regresión logística, el coeficiente del plástico fue −1.20 (error estándar = 0.53, z = −2.28, p = 0.023). El signo negativo indica que el plástico disminuye la probabilidad de entrar. Al convertirlo en razón de momios se obtuvo 0.30 (IC 95 %: 0.11–0.85): los momios de entrar en la concha con plástico son 0.30 veces los del control, es decir, 70 % menores, y como el intervalo no incluye el 1, el efecto es significativo. El modelo estimó una probabilidad de entrar de 0.60 en el control y de 0.31 con plástico.
+
+Como p < 0.05 en las dos pruebas y el efecto va en la dirección planteada (menos entradas con plástico), se rechaza H0. Con una sola variable explicativa de dos grupos, el chi-cuadrado y la regresión logística comparan lo mismo, y sus conclusiones coinciden.
+
+## Discusión
+
+Los resultados indican que la exposición a microplásticos redujo la probabilidad de que los cangrejos ermitaños entraran en la concha óptima: entró el 60.0 % de los individuos del grupo control frente al 31.0 % de los expuestos. La prueba de chi-cuadrado y la regresión logística mostraron que esta diferencia es estadísticamente significativa, y según el modelo, los momios de entrar fueron un 70 % menores en el grupo con plástico. Este resultado coincide con lo reportado por @crump2020, quienes encontraron que la exposición a microplásticos afecta la evaluación y la selección de conchas en *Pagurus bernhardus*. Como la concha protege al cangrejo de los depredadores y de la desecación, quedarse en una concha subóptima puede tener costos para su supervivencia y su crecimiento.
+
+Una posible explicación es que el efecto aparece desde las primeras etapas de la selección. Los individuos expuestos contactaron menos la concha óptima (34.5 % frente a 71.4 % en el control), pero entre los que sí la contactaron, la mayoría entró en ambos grupos (21 de 25 controles y 9 de 10 con plástico). Esto sugiere que los microplásticos podrían afectar la detección o la exploración del recurso más que la decisión final de ocuparlo. Sin embargo, esta idea no se puso a prueba en este trabajo y solo se basa en la parte descriptiva.
+
+Este análisis tiene limitaciones. Los datos provienen de un experimento de laboratorio con hembras de una sola especie europea, por lo que no se pueden generalizar a poblaciones naturales ni a otras especies. La muestra es pequeña (64 individuos) y la observación duró 30 minutos, así que algunos individuos que no entraron podrían haberlo hecho después. Además, no fue posible comprobar la independencia entre individuos porque la base no incluye una variable de tanque. Estudios futuros podrían analizar el tiempo hasta la entrada con métodos que tengan en cuenta ese límite de tiempo, como el análisis de supervivencia, e incluir machos, otras concentraciones de plástico y especies del Caribe colombiano.
+
+
+
 ## Conclusión
+
+Los cangrejos ermitaños *Pagurus bernhardus* expuestos a microplásticos de polietileno entraron menos en la concha óptima durante los 30 minutos de observación que los del grupo control: entró el 60.0 % de los controles y el 31.0 % de los expuestos. La prueba de chi-cuadrado (p = 0.039) y la regresión logística (razón de momios = 0.30, IC 95 %: 0.11–0.85, p = 0.023) mostraron que esta diferencia es significativa, por lo que se rechaza la hipótesis nula y los datos apoyan que los microplásticos reducen la probabilidad de cambiar a una concha mejor. La diferencia parece empezar desde el contacto con la concha, aunque esto debe comprobarse en estudios futuros. Como la selección de concha es una conducta de la que depende la supervivencia, estos resultados sugieren que los microplásticos pueden afectar una decisión importante de estos organismos costeros. Para el Caribe colombiano sería necesario evaluar si ocurre lo mismo con las especies de cangrejos ermitaños locales.
+
 
 ## Referencias
